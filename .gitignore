@@ -1,0 +1,9 @@
+# Keep source material and local exports out of the public project.
+*
+!/.gitignore
+!/README.md
+!/workshop.html
+!/docs/
+!/docs/start.md
+!/docs/watermelon.md
+!/docs/process.md

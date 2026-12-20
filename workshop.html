@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>一个瞬间 · 生命故事 Moments</title>
+<style>
+:root{--ink:#193832;--rule:#bac8c1;--paper:#f8f7ef;--rust:#904323}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+main{width:min(1130px,90%);margin:auto}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer{padding:22px 0;border-bottom:1px solid var(--rule);font-size:14px}header strong{font-weight:750;letter-spacing:.04em}
+small,.num{font:13px/1.6 ui-monospace,monospace;letter-spacing:.1em}h1{font-size:clamp(30px,4.3vw,58px);line-height:1.25;letter-spacing:-.035em;margin:40px 0 12px}
+p{margin:0 0 25px;color:#42635a}section{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:start;padding-bottom:33px}
+label{display:block;margin:18px 0 7px;font-weight:620}label span{color:#667c72;font-size:13px;font-weight:400}
+textarea,input{width:100%;display:block;background:#fffef9;border:1px solid var(--rule);border-radius:5px;font:inherit;color:inherit;padding:12px}
+textarea{min-height:116px;resize:vertical}button{font:inherit;font-size:14px;padding:8px 15px;border-radius:30px;cursor:pointer;background:transparent;color:inherit;border:1px solid var(--rule)}
+button:hover{border-color:currentColor}button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #ca9158;outline-offset:3px}
+#save{background:var(--ink);color:white;padding:11px 21px}#save:disabled{opacity:.52;cursor:default}
+aside{background:#e8ede5;padding:clamp(18px,3vw,34px);border-top:3px solid;border-radius:2px}
+pre{font:15px/1.8 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:20px 0}
+.num,#message{color:var(--rust)}footer{border:0;border-top:1px solid var(--rule);font-size:13px}
+@media(max-width:730px){section{display:block}aside{margin-top:28px}header,footer{display:block}header small{display:block;margin-top:6px}}
+</style>
+<main>
+<header><strong>生命故事 Moments</strong><small>MADE OF MOMENTS　/　01</small></header>
+<h1>你总会想起哪个瞬间？</h1>
+<p>先写一句。可以从一个人做了什么开始，想不起来的地方留空。</p>
+<section>
+<div>
+<nav><button id="sample">载入虚构示例</button><button id="clear">清空</button></nav>
+<label for="story">那一刻发生了什么</label>
+<textarea id="story" placeholder="我记得那天……" autocomplete="off"></textarea>
+<label for="detail">想保留的细节 <span>选填</span></label>
+<input id="detail" placeholder="一个动作、一声响，或者一句原话" autocomplete="off">
+<label for="change">后来有什么不同 <span>选填</span></label>
+<input id="change" placeholder="那一次，谁做了不同的选择？" autocomplete="off">
+<label for="unknown">不确定的地方 <span>选填</span></label>
+<input id="unknown" placeholder="记不清的原因、顺序或对方的想法" autocomplete="off">
+<label for="bounds">哪些内容要隐去 <span>选填</span></label>
+<input id="bounds" placeholder="只写类别，例如学校名称、具体地址" autocomplete="off">
+</div>
+<aside>
+<nav><strong>创作卡预览</strong><span class="num">PRIVATE DRAFT</span></nav>
+<pre id="preview"></pre>
+<nav><button id="save" disabled>下载 Markdown 创作卡 ↓</button><span id="message" role="status"></span></nav>
+</aside>
+</section>
+<footer>本页离线运行，不上传、不自动保存。离开前请下载草稿。<span>对外分享前请再次检查隐私和授权。</span></footer>
+</main>
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+const fields = ['story','detail','change','unknown','bounds'].map(el)
+const sample = ['奶奶总把西瓜切得一大一小。那年夏天，我第一次伸手，把小的那块拿走了。','盘子每次推过来，大块都正对着我。','这一次，我绕过大的那块。','她当时在想什么。','具体时间、姓名和地点。']
+const values = () => fields.map(field => field.value.trim())
+function update(){
+ const [story,detail,change,unknown,bounds] = values()
+ const fictional = values().every((value,i) => value === sample[i])
+ el('message').textContent = ''
+ el('save').disabled = !story
+ el('preview').textContent = [
+  '# 一个瞬间 · ' + (fictional ? '虚构示例' : '私人草稿'),
+  '## 我记得\n' + (story || '在左边写下第一句，或者载入示例。'),
+  '## 一定要保留\n' + (detail || '回到当时，你先看见或听见了什么？'),
+  '## 发生的变化\n' + (change || '把开头和最后一秒放在一起，哪里变了？'),
+  '## 改编边界\n不确定的事　' + (unknown || '待核对，保留未知。') + '\n需隐去　' + (bounds || '可识别的人物、地点和联系方式。'),
+  '## 下一步\n- [ ] 读一遍，记下实际秒数。\n- [ ] 选一个动作，拍清楚开始和结束。\n- [ ] 请人静音看，再只听声音，比较两次复述。\n- [ ] 核对新增情节和公开范围。'
+ ].join('\n\n')
+}
+function fill(data){
+ if(values().some(Boolean) && !values().every((v,i)=>v===sample[i]) && !confirm('当前内容尚未自动保存，确定要替换吗？')) return
+ fields.forEach((field,i)=>field.value=data[i] || '')
+ update()
+}
+fields.forEach(field=>field.addEventListener('input',update))
+el('sample').onclick=()=>fill(sample)
+el('clear').onclick=()=>fill([])
+el('save').onclick=()=>{
+ if(!values()[0])return
+ const file = new Blob([el('preview').textContent+'\n'],{type:'text/markdown;charset=utf-8'})
+ const a = document.createElement('a')
+ a.href=URL.createObjectURL(file)
+ a.download='moment.md'
+ document.body.appendChild(a)
+ a.click()
+ a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ el('message').textContent='已请求下载'
+}
+update()
+</script>
+</html>
